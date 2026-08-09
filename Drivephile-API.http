@@ -1,0 +1,6 @@
+@Drivephile_API_HostAddress = http://localhost:5004
+
+GET {{Drivephile_API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
