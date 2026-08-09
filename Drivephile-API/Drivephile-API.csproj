@@ -31,10 +31,6 @@
   <ItemGroup>
     <Folder Include="Common\Auth\" />
     <Folder Include="Common\Data\" />
-    <Folder Include="Modules\Keys\" />
-    <Folder Include="Modules\Files\" />
-    <Folder Include="Modules\Sharing\" />
-    <Folder Include="Modules\Users\" />
   </ItemGroup>
 
 </Project>
