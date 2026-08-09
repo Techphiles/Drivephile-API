@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="Drivephile-API.csproj" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="Drivephile-API/Drivephile-API.csproj" />
 </Solution>

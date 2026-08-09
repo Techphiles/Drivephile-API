@@ -1,0 +1,6 @@
+services:
+  drivephile-api:
+    image: ${DOCKER_REGISTRY-}drivephileapi
+    build:
+      context: Drivephile-API
+      dockerfile: Dockerfile
