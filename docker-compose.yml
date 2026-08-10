@@ -1,6 +1,59 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+       - minio-data:/data
+    ports:
+     - "9000:9000" # S3 API
+     - "9001:9001" # web console
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
   drivephile-api:
     image: ${DOCKER_REGISTRY-}drivephileapi
     build:
       context: Drivephile-API
       dockerfile: Dockerfile
+    depends_on:
+      minio:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      JwtSecret: ${JWT_SECRET}
+      MinioEndpoint: "http://minio:9000"
+      MinioAccessKey: ${MINIO_ROOT_USER}
+      MinioSecretKey: ${MINIO_ROOT_PASSWORD}
+      MinioBucketName: ${MINIO_BUCKET_NAME}
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
+  minio-data:
