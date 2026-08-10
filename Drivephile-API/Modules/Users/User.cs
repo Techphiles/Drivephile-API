@@ -14,7 +14,7 @@
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
-    public class  Refres
+    public class  RefreshToken
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 

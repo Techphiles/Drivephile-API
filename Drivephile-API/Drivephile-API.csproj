@@ -29,7 +29,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Common\Auth\" />
     <Folder Include="Common\Data\" />
   </ItemGroup>
 
