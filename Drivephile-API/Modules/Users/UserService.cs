@@ -62,11 +62,32 @@ namespace Drivephile_API.Modules.Users
         }
         public async Task<AuthResponse> LoginAsync(LoginRequest request)
         {
-            throw new NotImplementedException();
+            var user = await dbContext.users.SingleOrDefaultAsync(u => u.Email == request.Email);
+
+            // verify against dummy hash when user doesn't exist, so login timing is consistent and doesn't reveal whether the user exists or not.
+            var hashTocheck = user?.PasswordHash ?? "$2a$12$C6UzMDM.H6dfI/f/IKcEeO/ck8z8y1Kz8Y6oQ2z1v1x1x1x1x1x1u";
+            var valid = BCrypt.Net.BCrypt.Verify(request.Password, hashTocheck);
+
+            if (!valid || user is null) throw new UnauthorizedAccessException("Invalid email or password.");
+
+            return await IssueTokensAsync(user);
         }
         public async Task<AuthResponse> RefreshAsync(string refreshToken)
         {
-            throw new NotImplementedException();
+            var hash = Hash(refreshToken);
+            var stored = await dbContext.refreshTokens.FirstOrDefaultAsync(rt => rt.TokenHash == hash);
+
+            if (stored is null || stored.RevokedAt != null || stored.ExpiresAt < DateTime.UtcNow)
+                throw new UnauthorizedAccessException("Refresh token is invalid or expired.");
+
+            var user = await dbContext.users.FindAsync(stored.UserId) ?? throw new UnauthorizedAccessException("User no longer exists.");
+
+            // Replace used token immediately so it can't be replayed.
+            stored.RevokedAt = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync();
+            
+            return await IssueTokensAsync(user);
+
         } 
         public async Task RevokeRefreshTokenAsync(string refreshToken)
         {
