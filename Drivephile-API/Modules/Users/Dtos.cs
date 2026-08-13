@@ -4,15 +4,15 @@
      string Username,
      string Email,
      string Password,
-     string IkPublicKey,
-     string SpkPublicKey,
-     string OpksPublic,
-     string SignedPrekeySignature,
-     string Nonce,
-     string Salt,
-     string IkPrivateKeyEncrypted,
-     string SpkPrivateKeyEncrypted,
-     string OpksPrivateEncrypted
+     byte[] IkPublicKey,
+     byte[] SpkPublicKey,
+     byte[] OpksPublic,
+     byte[] SignedPrekeySignature,
+     byte[] Nonce,
+     byte[] Salt,
+     byte[] IkPrivateKeyEncrypted,
+     byte[] SpkPrivateKeyEncrypted,
+     byte[] OpksPrivateEncrypted
  );
     public record LoginRequest(string Email, string Password);
     public record AuthResponse(string AccessToken, string RefreshToken, Guid UserId, string Username);
