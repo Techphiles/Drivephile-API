@@ -58,7 +58,11 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
-      JwtSecret: ${JWT_SECRET}
+      Jwt__Issuer: "drivephile-api"
+      Jwt__Audience: "drivephile-client"
+      Jwt__SecretKey: ${JWT_SECRET}
+      Jwt__AccessTokenMinutes: "15"
+      Jwt__RefreshTokenDays: "7"
       MinioEndpoint: "http://minio:9000"
       MinioAccessKey: ${MINIO_ROOT_USER}
       MinioSecretKey: ${MINIO_ROOT_PASSWORD}
