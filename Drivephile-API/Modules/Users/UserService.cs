@@ -2,6 +2,7 @@
 using Drivephile_API.Common.Data;
 using Drivephile_API.Modules.Keys;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -20,11 +21,11 @@ namespace Drivephile_API.Modules.Users
         private readonly IJwtTokenService jwtTokenService;
         private readonly JwtOptions jwtOptions;
 
-        public UserService(AppDbContext dbContext, IJwtTokenService jwtTokenService, JwtOptions jwtOptions)
+        public UserService(AppDbContext dbContext, IJwtTokenService jwtTokenService, IOptions<JwtOptions> jwtOptionsWrapper)
         {
             this.dbContext = dbContext;
             this.jwtTokenService = jwtTokenService;
-            this.jwtOptions = jwtOptions;
+            this.jwtOptions = jwtOptionsWrapper.Value;
         }
 
         public async Task<AuthResponse> RegisterAsync(RegisterRequest request)

@@ -128,16 +128,7 @@ namespace Drivephile_API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("keyBundle", t =>
-                        {
-                            t.HasCheckConstraint("CK_KeyBundle_IkPriv_NotEmpty", "length(\"IkPrivateKeyEncrypted\") > 0");
-
-                            t.HasCheckConstraint("CK_KeyBundle_Nonce_Length", "length(\"Nonce\") = 24");
-
-                            t.HasCheckConstraint("CK_KeyBundle_Salt_Length", "length(\"Salt\") >= 16");
-
-                            t.HasCheckConstraint("CK_KeyBundle_SpkPriv_NotEmpty", "length(\"SpkPrivateKeyEncrypted\") > 0");
-                        });
+                    b.ToTable("keyBundle");
                 });
 
             modelBuilder.Entity("Drivephile_API.Modules.Sharing.FileAccessLog", b =>

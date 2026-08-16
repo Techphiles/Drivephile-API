@@ -16,7 +16,14 @@ var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
     ?? throw new InvalidOperationException("JWT configuration section 'Jwt' is missing or invalid.");
 
 // Register JwtOptions as a singleton for dependency injection
-builder.Services.AddSingleton(jwtOptions);
+builder.Services.Configure<JwtOptions>(options =>
+{
+    options.Issuer = jwtOptions.Issuer;
+    options.Audience = jwtOptions.Audience;
+    options.SecretKey = jwtOptions.SecretKey;
+    options.AccessTokenMinutes = jwtOptions.AccessTokenMinutes;
+    options.RefreshTokenDays = jwtOptions.RefreshTokenDays;
+});
 
 // Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
