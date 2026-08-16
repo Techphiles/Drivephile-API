@@ -65,16 +65,6 @@ namespace Drivephile_API.Common.Data
                  .WithMany()
                  .HasForeignKey(kb => kb.UserId)
                  .OnDelete(DeleteBehavior.Cascade);
-
-                // Libsodium crypto_secretbox (XSalsa20-Poly1305) standard nonce is 24 bytes
-                e.ToTable(t => t.HasCheckConstraint("CK_KeyBundle_Nonce_Length", "length(\"Nonce\") = 24"));
-
-                // KDF salt (Argon2id/scrypt)
-                e.ToTable(t => t.HasCheckConstraint("CK_KeyBundle_Salt_Length", "length(\"Salt\") >= 16"));
-
-                // Encrypted blobs should never be empty — catches bugs where the client forgot to populate before sending
-                e.ToTable(t => t.HasCheckConstraint("CK_KeyBundle_IkPriv_NotEmpty", "length(\"IkPrivateKeyEncrypted\") > 0"));
-                e.ToTable(t => t.HasCheckConstraint("CK_KeyBundle_SpkPriv_NotEmpty", "length(\"SpkPrivateKeyEncrypted\") > 0"));
             });
 
         }
