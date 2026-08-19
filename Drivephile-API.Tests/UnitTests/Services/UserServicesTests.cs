@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Moq;
-using Xunit;
 using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
 using Drivephile_API.Modules.Users;
@@ -55,8 +54,6 @@ public class UserServiceTests : IDisposable
         return Convert.ToHexString(bytes);
     }
 
-    // ---------------- RegisterAsync ----------------
-
     [Fact]
     public async Task RegisterAsync_NewEmail_CreatesUserAndKeyBundleAndReturnsTokens()
     {
@@ -93,8 +90,6 @@ public class UserServiceTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => userService.RegisterAsync(duplicateRequest));
     }
 
-    // ---------------- LoginAsync ----------------
-
     [Fact]
     public async Task LoginAsync_ValidCredentials_ReturnsTokens()
     {
@@ -127,8 +122,6 @@ public class UserServiceTests : IDisposable
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => userService.LoginAsync(loginRequest));
     }
-
-    // ---------------- RefreshAsync ----------------
 
     [Fact]
     public async Task RefreshAsync_ValidToken_RevokesOldTokenAndReturnsNewTokens()
@@ -177,8 +170,6 @@ public class UserServiceTests : IDisposable
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => userService.RefreshAsync(initialResponse.RefreshToken));
     }
-
-    // ---------------- RevokeRefreshTokenAsync ----------------
 
     [Fact]
     public async Task RevokeRefreshTokenAsync_ExistingToken_SetsRevokedAt()

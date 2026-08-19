@@ -1,7 +1,5 @@
 ﻿using Moq;
-using Xunit;
 using Drivephile_API.Modules.Users;
-using Drivephile_API.Common.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
@@ -36,7 +34,6 @@ public class UserControllerTests
 
     private static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);
 
-    // ---------------- Register ----------------
 
     [Fact]
     public async Task Register_ValidRequest_ReturnsCreatedWithAuthResponse()
@@ -71,8 +68,6 @@ public class UserControllerTests
         Assert.Equal(409, conflictResult.StatusCode);
     }
 
-    // ---------------- Login ----------------
-
     [Fact]
     public async Task Login_ValidCredentials_ReturnsOkWithAuthResponse()
     {
@@ -104,8 +99,6 @@ public class UserControllerTests
         Assert.Equal(401, unauthorizedResult.StatusCode);
     }
 
-    // ---------------- Refresh ----------------
-
     [Fact]
     public async Task Refresh_ValidToken_ReturnsOkWithAuthResponse()
     {
@@ -136,8 +129,6 @@ public class UserControllerTests
         Assert.IsType<UnauthorizedObjectResult>(result.Result);
     }
 
-    // ---------------- Logout ----------------
-
     [Fact]
     public async Task Logout_CallsRevokeAndReturnsOk()
     {
@@ -152,8 +143,6 @@ public class UserControllerTests
         Assert.IsType<OkResult>(result);
         mockUserService.Verify(s => s.RevokeRefreshTokenAsync(request.RefreshToken), Times.Once);
     }
-
-    // ---------------- Me ----------------
 
     [Fact]
     public void Me_AuthenticatedUser_ReturnsOkWithUserId()
