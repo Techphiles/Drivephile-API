@@ -8,12 +8,10 @@
     byte[] SignedPrekeySignature
 );
 
-    public record PrivateKeyBundleDto(
-        byte[] Nonce,
-        byte[] Salt,
-        byte[] IkPrivateKeyEncrypted,
-        byte[] SpkPrivateKeyEncrypted,
-        byte[] OpksPrivateEncrypted
-    );
+    public record KeyBundleResponse(
+byte[] IkPublicKey, byte[] SpkPublicKey, byte[] OpksPublic,
+byte[] SignedPrekeySignature, byte[] Nonce, byte[] Salt,
+byte[] IkPrivateKeyEncrypted, byte[] SpkPrivateKeyEncrypted, byte[] OpksPrivateEncrypted
+);
 
 }
