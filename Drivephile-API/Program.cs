@@ -1,6 +1,7 @@
 using System.Text;
 using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
+using Drivephile_API.Modules.Files;
 using Drivephile_API.Modules.Users;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -14,6 +15,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Load JWT options from configuration
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
     ?? throw new InvalidOperationException("JWT configuration section 'Jwt' is missing or invalid.");
+var minioOptions = builder.Configuration.GetSection("Minio").Get<MinioOptions>()
+    ?? throw new InvalidOperationException("Minio configuration section 'Minio' is missing or invalid.");
 
 // Register JwtOptions as a singleton for dependency injection
 builder.Services.Configure<JwtOptions>(options =>
@@ -25,11 +28,30 @@ builder.Services.Configure<JwtOptions>(options =>
     options.RefreshTokenDays = jwtOptions.RefreshTokenDays;
 });
 
+builder.Services.Configure<MinioOptions>(options =>
+{
+    options.Endpoint = minioOptions.Endpoint;
+    options.AccessKey = minioOptions.AccessKey;
+    options.SecretKey = minioOptions.SecretKey;
+    options.BucketName = minioOptions.BucketName;
+    options.PresignedUrlExpiryMinutes = minioOptions.PresignedUrlExpiryMinutes;
+});
+
 // Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
+builder.Services.AddSingleton<Amazon.S3.IAmazonS3>( _ =>
+{
+   var config = new Amazon.S3.AmazonS3Config
+   {
+       ServiceURL = minioOptions.Endpoint,
+       ForcePathStyle = true // Required for MinIO
+   };
+    return new Amazon.S3.AmazonS3Client(minioOptions.AccessKey, minioOptions.SecretKey, config);
+});
+builder.Services.AddScoped<IFileStorageService, MinioFileStorage>();
 // Services
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();

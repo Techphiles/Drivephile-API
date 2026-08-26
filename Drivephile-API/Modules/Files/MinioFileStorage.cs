@@ -1,4 +1,5 @@
 ﻿using Amazon.S3;
+using Microsoft.Extensions.Options;
 
 namespace Drivephile_API.Modules.Files
 {
@@ -18,10 +19,10 @@ namespace Drivephile_API.Modules.Files
         private readonly IAmazonS3 amazonS3;
         private readonly MinioOptions minioOptions;
 
-        public MinioFileStorage(IAmazonS3 amazonS3, MinioOptions minioOptions)
+        public MinioFileStorage(IAmazonS3 amazonS3, IOptions<MinioOptions> options)
         {
             this.amazonS3 = amazonS3;
-            this.minioOptions = minioOptions;
+            this.minioOptions = options.Value;
         }
 
         public async Task<string> GetPresignedUploadUrlAsync(string objectKey, TimeSpan expiration)
