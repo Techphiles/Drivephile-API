@@ -45,9 +45,9 @@ namespace Drivephile_API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Nonce")
+                    b.Property<byte[]>("Nonce")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("bytea");
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
