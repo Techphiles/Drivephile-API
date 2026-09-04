@@ -33,6 +33,44 @@ namespace Drivephile_API.Modules.Keys
                 bundle.IkPrivateKeyEncrypted, bundle.SpkPrivateKeyEncrypted));
         }
 
+        [HttpGet("me/opks/{opkId:guid}")]
+        public async Task<ActionResult<OneTimePreKeyPrivateDto>> GetMyOneTimePreKey(Guid opkId)
+        {
+            var userId = User.GetUserId();
+
+            var preKey = await dbContext.oneTimePreKeys.FirstOrDefaultAsync(k => k.Id == opkId && k.UserId == userId);
+            if (preKey == null) return NotFound();
+
+            return Ok(new OneTimePreKeyPrivateDto(preKey.Id, preKey.PreKeyPrivateEncrypted, preKey.Nonce));
+        }
+
+        // remaining unconsumed count, so the client knows when to replenish
+        [HttpGet("me/opks/count")]
+        public async Task<ActionResult<int>> GetMyOneTimePreKeyCount()
+        {
+            var userId = User.GetUserId();
+
+            var count = await dbContext.oneTimePreKeys.CountAsync(k => k.UserId == userId && !k.Consumed);
+            return Ok(count);
+        }
+
+        // client tops the pool back up(called when count runs low)
+        [HttpPost("me/opks")]
+        public async Task<IActionResult> AddOneTimePreKeys([FromBody] List<NewOneTimePreKeyDto> newKeys)
+        {
+            var userId = User.GetUserId();
+            var entities = newKeys.Select(k => new OneTimePreKey
+            {
+                UserId = userId,
+                PreKeyPublic = k.PreKeyPublic,
+                PreKeyPrivateEncrypted = k.PreKeyPrivateEncrypted,
+                Nonce = k.Nonce
+            });
+            dbContext.oneTimePreKeys.AddRange(entities);
+            await dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+
         // needed when file is shared with them
         [HttpGet("public/{userId:guid}")]
         public async Task<IActionResult> GetPublicKeyBundle(Guid userId)
