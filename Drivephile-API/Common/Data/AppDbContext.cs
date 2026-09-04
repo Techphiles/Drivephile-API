@@ -13,6 +13,7 @@ namespace Drivephile_API.Common.Data
         public DbSet<User> users => Set<User>();
         public DbSet<RefreshToken> refreshTokens => Set<RefreshToken>();
         public DbSet<KeyBundle> keyBundle => Set<KeyBundle>();
+        public DbSet<OneTimePreKey> oneTimePreKeys => Set<OneTimePreKey>();
         public DbSet<FileMetadata> fileMetadata => Set<FileMetadata>();
         public DbSet<FileAccessLog> fileAccessLogs => Set<FileAccessLog>();
         public DbSet<FileShareLog> fileShareLogs => Set<FileShareLog>();
@@ -65,6 +66,18 @@ namespace Drivephile_API.Common.Data
                  .WithMany()
                  .HasForeignKey(kb => kb.UserId)
                  .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasIndex(kb => kb.UserId).IsUnique();
+            });
+
+            modelBuilder.Entity<OneTimePreKey>(e =>
+            {
+                e.HasOne<User>()
+                 .WithMany()
+                 .HasForeignKey(otp => otp.UserId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasIndex(otp => new { otp.UserId, otp.Consumed });
             });
 
         }

@@ -28,9 +28,9 @@ namespace Drivephile_API.Modules.Keys
             if (bundle == null) return NotFound();
 
             return Ok(new KeyBundleResponse(
-            bundle.IkPublicKey, bundle.SpkPublicKey, bundle.OpksPublic,
-            bundle.SignedPrekeySignature, bundle.Nonce, bundle.Salt,
-            bundle.IkPrivateKeyEncrypted, bundle.SpkPrivateKeyEncrypted, bundle.OpksPrivateEncrypted));
+                bundle.IkPublicKey, bundle.SpkPublicKey,
+                bundle.SignedPrekeySignature, bundle.Nonce, bundle.Salt,
+                bundle.IkPrivateKeyEncrypted, bundle.SpkPrivateKeyEncrypted));
         }
 
         // needed when file is shared with them
@@ -40,12 +40,36 @@ namespace Drivephile_API.Modules.Keys
             var bundle = await dbContext.keyBundle.FirstOrDefaultAsync(k => k.UserId == userId);
             if (bundle == null) return NotFound();
 
+            await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+            OneTimePreKey? claimed = null;
+
+            for (var attempt = 0; attempt < 3 && claimed == null; attempt++)
+            {
+                var candidate = await dbContext.oneTimePreKeys
+                    .Where(k => k.UserId == userId && !k.Consumed)
+                    .OrderBy(k => k.Id) // arbitrary but stable ordering
+                    .FirstOrDefaultAsync();
+                if (candidate == null) break; // pool exhausted — X3DH degrades to 3-DH without an OPK
+
+                var rows = await dbContext.oneTimePreKeys
+                    .Where(k => k.Id == candidate.Id && !k.Consumed)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(k => k.Consumed, true)
+                        .SetProperty(k => k.ConsumedAt, DateTime.UtcNow));
+
+                if (rows == 1) claimed = candidate; // we won the race
+            }
+
+            await transaction.CommitAsync();
+
             return Ok(new PublicKeyBundleDto(
                 bundle.UserId,
                 bundle.IkPublicKey,
                 bundle.SpkPublicKey,
-                bundle.OpksPublic,
-                bundle.SignedPrekeySignature
+                bundle.SignedPrekeySignature,
+                claimed?.Id,
+                claimed?.PreKeyPublic
             ));
 
         }
