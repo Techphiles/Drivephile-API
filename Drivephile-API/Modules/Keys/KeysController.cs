@@ -86,7 +86,7 @@ namespace Drivephile_API.Modules.Keys
             {
                 var candidate = await dbContext.oneTimePreKeys
                     .Where(k => k.UserId == userId && !k.Consumed)
-                    .OrderBy(k => k.Id) // arbitrary but stable ordering
+                    .OrderBy(k => k.Id)
                     .FirstOrDefaultAsync();
                 if (candidate == null) break; // pool exhausted — X3DH degrades to 3-DH without an OPK
 
