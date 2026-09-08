@@ -97,14 +97,6 @@ namespace Drivephile_API.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<byte[]>("OpksPrivateEncrypted")
-                        .IsRequired()
-                        .HasColumnType("bytea");
-
-                    b.Property<byte[]>("OpksPublic")
-                        .IsRequired()
-                        .HasColumnType("bytea");
-
                     b.Property<byte[]>("Salt")
                         .IsRequired()
                         .HasColumnType("bytea");
@@ -126,9 +118,44 @@ namespace Drivephile_API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("keyBundle");
+                });
+
+            modelBuilder.Entity("Drivephile_API.Modules.Keys.OneTimePreKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Consumed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Nonce")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("PreKeyPrivateEncrypted")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("PreKeyPublic")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Consumed");
+
+                    b.ToTable("oneTimePreKeys");
                 });
 
             modelBuilder.Entity("Drivephile_API.Modules.Sharing.FileAccessLog", b =>
@@ -268,6 +295,15 @@ namespace Drivephile_API.Migrations
                 });
 
             modelBuilder.Entity("Drivephile_API.Modules.Keys.KeyBundle", b =>
+                {
+                    b.HasOne("Drivephile_API.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Drivephile_API.Modules.Keys.OneTimePreKey", b =>
                 {
                     b.HasOne("Drivephile_API.Modules.Users.User", null)
                         .WithMany()
