@@ -1,5 +1,11 @@
 ﻿namespace Drivephile_API.Modules.Users
 {
+    public record OpkRegistrationDto(
+        byte[] OpkPublicKey,
+        byte[] OpkPrivateKeyEncrypted,
+        byte[] OpkNonce
+    );
+
     public record RegisterRequest(
      string Username,
      string Email,
@@ -12,7 +18,7 @@
      byte[] Salt,
      byte[] IkPrivateKeyEncrypted,
      byte[] SpkPrivateKeyEncrypted,
-     byte[] OpksPrivateEncrypted
+     List<OpkRegistrationDto> Opks
  );
     public record LoginRequest(string Email, string Password);
     public record AuthResponse(string AccessToken, string RefreshToken, Guid UserId, string Username);

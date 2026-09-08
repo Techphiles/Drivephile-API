@@ -63,10 +63,10 @@ services:
       Jwt__SecretKey: ${JWT_SECRET}
       Jwt__AccessTokenMinutes: "15"
       Jwt__RefreshTokenDays: "7"
-      MinioEndpoint: "http://minio:9000"
-      MinioAccessKey: ${MINIO_ROOT_USER}
-      MinioSecretKey: ${MINIO_ROOT_PASSWORD}
-      MinioBucketName: ${MINIO_BUCKET_NAME}
+      Minio__MinioEndpoint: "http://minio:9000"
+      Minio__MinioAccessKey: ${MINIO_ROOT_USER}
+      Minio__MinioSecretKey: ${MINIO_ROOT_PASSWORD}
+      Minio__MinioBucketName: ${MINIO_BUCKET_NAME}
     ports:
       - "8080:8080"
 

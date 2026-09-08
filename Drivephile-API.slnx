@@ -2,5 +2,6 @@
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
+  <Project Path="Drivephile-API.Tests/Drivephile-API.Tests.csproj" Id="70fdac30-0d1a-4efa-bc30-a4f001190382" />
   <Project Path="Drivephile-API/Drivephile-API.csproj" />
 </Solution>

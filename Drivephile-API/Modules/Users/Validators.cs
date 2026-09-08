@@ -16,7 +16,7 @@ namespace Drivephile_API.Modules.Users
             RuleFor(x => x.Salt).NotEmpty();
             RuleFor(x => x.IkPrivateKeyEncrypted).NotEmpty();
             RuleFor(x => x.SpkPrivateKeyEncrypted).NotEmpty();
-            RuleFor(x => x.OpksPrivateEncrypted).NotEmpty();
+            RuleFor(x => x.Opks).NotEmpty().WithMessage("At least one one-time prekey is required.");
         }
     }
 

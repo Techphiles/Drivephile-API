@@ -33,6 +33,9 @@ namespace Drivephile_API.Modules.Users
             var exists = await dbContext.users.AnyAsync(u => u.Email == request.Email);
             if (exists) throw new InvalidOperationException("An account with this email or username already exists.");
 
+            if (request.Opks is null || request.Opks.Count == 0)
+                throw new ArgumentException("At least one one-time prekey is required.");
+
             var user = new User 
             {
                 Username = request.Username,
@@ -46,17 +49,24 @@ namespace Drivephile_API.Modules.Users
                 UserId = user.Id,
                 IkPublicKey = request.IkPublicKey,
                 SpkPublicKey = request.SpkPublicKey,
-                OpksPublic = request.OpksPublic,
                 SignedPrekeySignature = request.SignedPrekeySignature,
                 Nonce = request.Nonce,
                 Salt = request.Salt,
                 IkPrivateKeyEncrypted = request.IkPrivateKeyEncrypted,
                 SpkPrivateKeyEncrypted = request.SpkPrivateKeyEncrypted,
-                OpksPrivateEncrypted = request.OpksPrivateEncrypted
             };
+
+           var opk = request.Opks.Select(opkDto => new OneTimePreKey
+           {
+               UserId = user.Id,
+               PreKeyPublic = opkDto.OpkPublicKey,
+               PreKeyPrivateEncrypted = opkDto.OpkPrivateKeyEncrypted,
+               Nonce = opkDto.OpkNonce
+           });
 
             dbContext.users.Add(user);
             dbContext.keyBundle.Add(keybundle);
+            dbContext.oneTimePreKeys.AddRange(opk);
             await dbContext.SaveChangesAsync();
 
             return await IssueTokensAsync(user);
