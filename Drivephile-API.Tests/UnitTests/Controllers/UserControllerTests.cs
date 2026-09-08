@@ -29,7 +29,11 @@ public class UserControllerTests
         Salt: Bytes("salt"),
         IkPrivateKeyEncrypted: Bytes("ik-priv-enc"),
         SpkPrivateKeyEncrypted: Bytes("spk-priv-enc"),
-        OpksPrivateEncrypted: Bytes("opk-priv1")
+        Opks: new List<OpkRegistrationDto>
+        {
+            new(Bytes("opk1-pub"), Bytes("opk1-priv-enc"), Bytes("opk1-nonce")),
+            new(Bytes("opk2-pub"), Bytes("opk2-priv-enc"), Bytes("opk2-nonce"))
+        }
     );
 
     private static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);
@@ -148,7 +152,7 @@ public class UserControllerTests
     public void Me_AuthenticatedUser_ReturnsOkWithUserId()
     {
         var userId = Guid.NewGuid();
-        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, userId.ToString()) };
+        var claims = new List<Claim> { new("userId", userId.ToString()) };
         var identity = new ClaimsIdentity(claims, "TestAuthType");
         var claimsPrincipal = new ClaimsPrincipal(identity);
 

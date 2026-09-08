@@ -43,7 +43,11 @@ public class UserServiceTests : IDisposable
         Salt: Bytes("salt"),
         IkPrivateKeyEncrypted: Bytes("ik-priv-enc"),
         SpkPrivateKeyEncrypted: Bytes("spk-priv-enc"),
-        OpksPrivateEncrypted: Bytes("opk-priv1")
+        Opks: new List<OpkRegistrationDto>
+        {
+            new(Bytes("opk1-pub"), Bytes("opk1-priv-enc"), Bytes("opk1-nonce")),
+            new(Bytes("opk2-pub"), Bytes("opk2-priv-enc"), Bytes("opk2-nonce"))
+        }
     );
 
     private static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);
