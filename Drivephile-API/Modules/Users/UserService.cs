@@ -112,7 +112,7 @@ namespace Drivephile_API.Modules.Users
 
         private async Task<AuthResponse> IssueTokensAsync(User user)
         {
-            var accessToken = jwtTokenService.GenerateAccessToken(user.Id);
+            var accessToken = jwtTokenService.GenerateAccessToken(user.Id, user.Role);
             var refreshToken = jwtTokenService.GenerateRefreshToken();
             dbContext.refreshTokens.Add(new RefreshToken
             {

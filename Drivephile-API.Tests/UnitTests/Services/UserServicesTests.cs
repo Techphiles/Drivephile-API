@@ -21,7 +21,7 @@ public class UserServiceTests : IDisposable
         dbContext = new AppDbContext(options);
 
         mockJwtTokenService = new Mock<IJwtTokenService>();
-        mockJwtTokenService.Setup(j => j.GenerateAccessToken(It.IsAny<Guid>())).Returns("mock-access-token");
+        mockJwtTokenService.Setup(j => j.GenerateAccessToken(It.IsAny<Guid>(), "User")).Returns("mock-access-token");
         mockJwtTokenService.Setup(j => j.GenerateRefreshToken()).Returns("mock-refresh-token");
 
         var jwtOptions = Options.Create(new JwtOptions { RefreshTokenDays = 7 });
