@@ -11,4 +11,16 @@ public static class ClaimsPrincipalExtensions
 
         return Guid.Parse(value);
     }
+
+    public static string GetUserRole(this ClaimsPrincipal user)
+    {
+        var value = user.FindFirstValue(ClaimTypes.Role)
+            ?? throw new UnauthorizedAccessException("Token does not contain a role claim.");
+        return value;
+    }
+
+    public static bool IsAdmin(this ClaimsPrincipal user)
+    {
+        return user.IsInRole("Admin");
+    }
 }

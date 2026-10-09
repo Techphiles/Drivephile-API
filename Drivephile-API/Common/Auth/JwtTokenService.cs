@@ -8,7 +8,7 @@ namespace Drivephile_API.Common.Auth
 {
     public interface IJwtTokenService
     {
-        string GenerateAccessToken(Guid userId);
+        string GenerateAccessToken(Guid userId, string role);
         string GenerateRefreshToken();
     }
 
@@ -21,14 +21,15 @@ namespace Drivephile_API.Common.Auth
             _options = options.Value;
         }
 
-        public string GenerateAccessToken(Guid userId)
+        public string GenerateAccessToken(Guid userId, string role)
         {
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
                 new Claim("userId", userId.ToString()),
+                new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-            };
+            }; 
 
             var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_options.SecretKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

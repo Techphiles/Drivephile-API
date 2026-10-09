@@ -77,6 +77,22 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+// CORS
+const string AllowedOrigins = "AllowedOrigins";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() 
+    ?? new[] { "http://localhost:3000", "http://localhost:5173" }; // Default to common dev origins
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(AllowedOrigins, policyBuilder =>
+    {
+        policyBuilder
+            .WithOrigins(allowedOrigins)
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
+    });
+});
+
 // API Documentation
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -97,6 +113,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(AllowedOrigins);
 
 app.UseAuthentication();
 app.UseAuthorization();
