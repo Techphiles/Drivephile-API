@@ -1,6 +1,7 @@
 using System.Text;
 using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
+using Drivephile_API.Common.Json;
 using Drivephile_API.Modules.Files;
 using Drivephile_API.Modules.Users;
 using FluentValidation;
@@ -94,7 +95,11 @@ builder.Services.AddCors(options =>
 });
 
 // API Documentation
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new Base64ByteArrayJsonConverter());
+    });
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
