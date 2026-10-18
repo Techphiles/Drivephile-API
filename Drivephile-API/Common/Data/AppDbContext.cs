@@ -1,4 +1,5 @@
 ﻿using Drivephile_API.Modules.Files;
+using Drivephile_API.Modules.Groups;
 using Drivephile_API.Modules.Keys;
 using Drivephile_API.Modules.Sharing;
 using Drivephile_API.Modules.Users;
@@ -8,8 +9,8 @@ namespace Drivephile_API.Common.Data
 {
     public class AppDbContext : DbContext
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
-        
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
         public DbSet<User> users => Set<User>();
         public DbSet<RefreshToken> refreshTokens => Set<RefreshToken>();
         public DbSet<KeyBundle> keyBundle => Set<KeyBundle>();
@@ -17,6 +18,11 @@ namespace Drivephile_API.Common.Data
         public DbSet<FileMetadata> fileMetadata => Set<FileMetadata>();
         public DbSet<FileAccessLog> fileAccessLogs => Set<FileAccessLog>();
         public DbSet<FileShareLog> fileShareLogs => Set<FileShareLog>();
+        public DbSet<Groups> groups => Set<Groups>();
+        public DbSet<GroupMember> groupMembers => Set<GroupMember>();
+        public DbSet<GroupKey> groupKeys => Set<GroupKey>();
+        public DbSet<GroupMessage> groupMessages => Set<GroupMessage>();
+        public DbSet<GroupFile> groupFiles => Set<GroupFile>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -79,6 +85,43 @@ namespace Drivephile_API.Common.Data
 
                 e.HasIndex(otp => new { otp.UserId, otp.Consumed });
             });
+
+            modelBuilder.Entity<Groups>(e =>
+            {
+                e.HasOne<User>().WithMany().HasForeignKey(g => g.CreatedBy).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<GroupMember>(e =>
+            {
+                e.HasKey(m => new { m.GroupId, m.UserId });
+                e.HasOne<Groups>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasIndex(m => m.UserId);
+            });
+
+            modelBuilder.Entity<GroupKey>(e =>
+            {
+                e.HasOne<Groups>().WithMany().HasForeignKey(k => k.GroupId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(k => k.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(k => k.WrappedBy).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(k => new { k.GroupId, k.UserId, k.Epoch }).IsUnique();
+            });
+
+            modelBuilder.Entity<GroupMessage>(e =>
+            {
+                e.HasOne<Groups>().WithMany().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(m => new { m.GroupId, m.SentAt });
+            });
+
+            modelBuilder.Entity<GroupFile>(e =>
+            {
+                e.HasOne<Groups>().WithMany().HasForeignKey(f => f.GroupId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<FileMetadata>().WithMany().HasForeignKey(f => f.FileId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(f => f.AddedBy).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(f => new { f.GroupId, f.FileId }).IsUnique();
+            });
+
 
         }
 

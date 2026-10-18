@@ -1,11 +1,7 @@
 ﻿namespace Drivephile_API.Modules.Groups
 {
-    public enum GroupRole
-    {
-        Member = 0,
-        Admin = 1,
-        Owner = 2
-    }
+    public enum GroupRole { Member = 0, Admin = 1, Owner = 2 }
+
     public class Groups
     {
         public Guid Id { get; set; } = Guid.NewGuid();
@@ -21,22 +17,23 @@
         public Guid GroupId { get; set; }
         public Guid UserId { get; set; }
         public GroupRole Role { get; set; } = GroupRole.Member;
-
         public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
     }
 
-    public class  GroupKey 
+    // one row per (group, recipient, epoch)
+    public class GroupKey
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
         public Guid GroupId { get; set; }
+        public Guid UserId { get; set; }          // recipient
         public int Epoch { get; set; }
         public byte[] WrappedKey { get; set; } = Array.Empty<byte>();
-        public Guid WrappedBy { get; set; }
+        public Guid WrappedBy { get; set; }       // who wrapped + signed it
         public byte[] Signature { get; set; } = Array.Empty<byte>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
-    public class  GroupMessage
+    public class GroupMessage
     {
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid GroupId { get; set; }
@@ -45,9 +42,10 @@
         public byte[] Nonce { get; set; } = Array.Empty<byte>();
         public byte[] Ciphertext { get; set; } = Array.Empty<byte>();
         public byte[] Signature { get; set; } = Array.Empty<byte>();
-        public DateTime SendAt { get; set; } = DateTime.UtcNow;
+        public DateTime SentAt { get; set; } = DateTime.UtcNow;
     }
 
+    // links a stored file to a group; the file's own key is wrapped under the group key
     public class GroupFile
     {
         public Guid Id { get; set; } = Guid.NewGuid();
