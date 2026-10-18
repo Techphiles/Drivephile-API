@@ -12,4 +12,5 @@
         Guid UserId, byte[] IkPublicKey, byte[] SpkPublicKey, byte[] SignedPrekeySignature,
         Guid? OpkId, byte[]? OpkPublicKey);
 
+    public record IdentityKeyDto(Guid UserId, byte[] IkPublicKey);
 }

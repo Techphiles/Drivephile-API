@@ -111,5 +111,20 @@ namespace Drivephile_API.Modules.Keys
             ));
 
         }
+
+        [HttpPost("identities")]
+        public async Task<ActionResult<List<IdentityKeyDto>>> GetIdentityKeys([FromBody] List<Guid> userIds)
+        {
+            if (userIds == null || userIds.Count == 0)
+            {
+                return BadRequest("User IDs list cannot be null or empty.");
+            }
+
+            var bundles = await dbContext.keyBundle
+                .Where(k => userIds.Contains(k.UserId))
+                .Select(k => new IdentityKeyDto(k.UserId, k.IkPublicKey))
+                .ToListAsync();
+            return Ok(bundles);
+        }
     }
 }
