@@ -1,9 +1,11 @@
-﻿using Drivephile_API.Common.Auth;
+using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Drivephile_API.Modules.Sharing;
 
 namespace Drivephile_API.Modules.Files
 {
@@ -16,11 +18,11 @@ namespace Drivephile_API.Modules.Files
         private readonly AppDbContext appDbContext;
         private readonly MinioOptions minioOptions;
 
-        public FilesController(IFileStorageService fileStorageService, AppDbContext appDbContext, MinioOptions minioOptions)
+        public FilesController(IFileStorageService fileStorageService, AppDbContext appDbContext, IOptions<MinioOptions> minioOptions)
         {
             this.fileStorageService = fileStorageService;
             this.appDbContext = appDbContext;
-            this.minioOptions = minioOptions;
+            this.minioOptions = minioOptions.Value;
         }
 
         [HttpGet]
@@ -79,7 +81,7 @@ namespace Drivephile_API.Modules.Files
             if (file == null) return NotFound();
 
             var hasAccess = file.OwnerId == userId || await appDbContext.fileShareLogs.AnyAsync(s =>
-            s.FileId == fileId && s.SharedWithUserId == userId && !s.Revoked);
+            s.FileId == fileId && s.SharedWithUserId == userId && !s.Revoked && s.Method == ShareMethod.Direct);
 
             if (!hasAccess) return Forbid();
 
@@ -126,7 +128,7 @@ namespace Drivephile_API.Modules.Files
             return NoContent();
         }
 
-        private async Task<FileMetadata> GetOwnedFileOrNullAsync(Guid fileId)
+        private async Task<FileMetadata?> GetOwnedFileOrNullAsync(Guid fileId)
         {
             var userId = User.GetUserId();
             return await appDbContext.fileMetadata.SingleOrDefaultAsync(f => f.Id == fileId && f.OwnerId == userId && !f.SoftDeleted);
