@@ -389,6 +389,27 @@ namespace Drivephile_API.Migrations
                     b.ToTable("fileShareLogs");
                 });
 
+            modelBuilder.Entity("Drivephile_API.Modules.Users.FailedLoginAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AttemptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttemptedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("failedLoginAttempts");
+                });
+
             modelBuilder.Entity("Drivephile_API.Modules.Users.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -582,6 +603,15 @@ namespace Drivephile_API.Migrations
                     b.HasOne("Drivephile_API.Modules.Files.FileMetadata", null)
                         .WithMany()
                         .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Drivephile_API.Modules.Users.FailedLoginAttempt", b =>
+                {
+                    b.HasOne("Drivephile_API.Modules.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

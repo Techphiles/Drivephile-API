@@ -1,4 +1,4 @@
-﻿using Drivephile_API.Modules.Files;
+using Drivephile_API.Modules.Files;
 using Drivephile_API.Modules.Groups;
 using Drivephile_API.Modules.Keys;
 using Drivephile_API.Modules.Sharing;
@@ -12,6 +12,7 @@ namespace Drivephile_API.Common.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<User> users => Set<User>();
+        public DbSet<FailedLoginAttempt> failedLoginAttempts => Set<FailedLoginAttempt>();
         public DbSet<RefreshToken> refreshTokens => Set<RefreshToken>();
         public DbSet<KeyBundle> keyBundle => Set<KeyBundle>();
         public DbSet<OneTimePreKey> oneTimePreKeys => Set<OneTimePreKey>();
@@ -30,6 +31,12 @@ namespace Drivephile_API.Common.Data
             {
                 e.HasIndex(u => u.Username).IsUnique();
                 e.HasIndex(u => u.Email).IsUnique();
+            });
+
+            modelBuilder.Entity<FailedLoginAttempt>(e =>
+            {
+                e.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasIndex(a => a.AttemptedAt);
             });
 
             modelBuilder.Entity<RefreshToken>(e =>

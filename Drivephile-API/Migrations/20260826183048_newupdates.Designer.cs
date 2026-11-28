@@ -13,7 +13,7 @@ namespace Drivephile_API.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20260826183048_newupdates")]
-    partial class newupdates
+    partial class Newupdates
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

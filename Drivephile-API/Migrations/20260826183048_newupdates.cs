@@ -5,7 +5,7 @@
 namespace Drivephile_API.Migrations
 {
     /// <inheritdoc />
-    public partial class newupdates : Migration
+    public partial class Newupdates : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
