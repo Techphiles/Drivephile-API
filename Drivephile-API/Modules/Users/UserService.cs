@@ -1,4 +1,4 @@
-﻿using Drivephile_API.Common.Auth;
+using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
 using Drivephile_API.Modules.Keys;
 using Microsoft.EntityFrameworkCore;
@@ -79,7 +79,16 @@ namespace Drivephile_API.Modules.Users
             var hashTocheck = user?.PasswordHash ?? "$2a$12$C6UzMDM.H6dfI/f/IKcEeO/ck8z8y1Kz8Y6oQ2z1v1x1x1x1x1x1u";
             var valid = BCrypt.Net.BCrypt.Verify(request.Password, hashTocheck);
 
-            if (!valid || user is null) throw new UnauthorizedAccessException("Invalid email or password.");
+            if (!valid || user is null)
+            {
+                if (user is not null)
+                {
+                    dbContext.failedLoginAttempts.Add(new FailedLoginAttempt { UserId = user.Id });
+                    await dbContext.SaveChangesAsync();
+                }
+
+                throw new UnauthorizedAccessException("Invalid email or password.");
+            }
 
             return await IssueTokensAsync(user);
         }
