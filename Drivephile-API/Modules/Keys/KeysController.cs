@@ -115,9 +115,9 @@ namespace Drivephile_API.Modules.Keys
         [HttpPost("identities")]
         public async Task<ActionResult<List<IdentityKeyDto>>> GetIdentityKeys([FromBody] List<Guid> userIds)
         {
-            if (userIds == null || userIds.Count == 0)
+            if (userIds == null || userIds.Count == 0 || userIds.Count > 100)
             {
-                return BadRequest("User IDs list cannot be null or empty.");
+                return BadRequest("User IDs list cannot be empty or exceed 100 items.");
             }
 
             var bundles = await dbContext.keyBundle
