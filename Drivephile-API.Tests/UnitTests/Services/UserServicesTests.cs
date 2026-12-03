@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Moq;
 using Drivephile_API.Common.Auth;
@@ -117,14 +117,17 @@ public class UserServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task LoginAsync_WrongPassword_ThrowsUnauthorizedAccessException()
+    public async Task LoginAsync_WrongPassword_RecordsEachFailedAttempt()
     {
         var registerRequest = CreateValidRegisterRequest();
         await userService.RegisterAsync(registerRequest);
+        var userId = await dbContext.users.Select(user => user.Id).SingleAsync();
 
         var loginRequest = new LoginRequest(registerRequest.Email, "wrong-password");
-
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => userService.LoginAsync(loginRequest));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => userService.LoginAsync(loginRequest));
+
+        Assert.Equal(2, await dbContext.failedLoginAttempts.CountAsync(a => a.UserId == userId));
     }
 
     [Fact]
