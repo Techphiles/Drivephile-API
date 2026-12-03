@@ -3,6 +3,7 @@ using Drivephile_API.Common.Auth;
 using Drivephile_API.Common.Data;
 using Drivephile_API.Common.Json;
 using Drivephile_API.Modules.Files;
+using Drivephile_API.Modules.Groups;
 using Drivephile_API.Modules.Users;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -43,19 +44,25 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
-builder.Services.AddSingleton<Amazon.S3.IAmazonS3>( _ =>
-{
-   var config = new Amazon.S3.AmazonS3Config
-   {
-       ServiceURL = minioOptions.Endpoint,
-       ForcePathStyle = true // Required for MinIO
-   };
-    return new Amazon.S3.AmazonS3Client(minioOptions.AccessKey, minioOptions.SecretKey, config);
-});
+Amazon.S3.IAmazonS3 CreateMinioClient(string endpoint) => new Amazon.S3.AmazonS3Client(
+    minioOptions.AccessKey,
+    minioOptions.SecretKey,
+    new Amazon.S3.AmazonS3Config
+    {
+        ServiceURL = endpoint,
+        ForcePathStyle = true
+    });
+
+builder.Services.AddSingleton<Amazon.S3.IAmazonS3>(_ => CreateMinioClient(minioOptions.Endpoint));
+builder.Services.AddKeyedSingleton<Amazon.S3.IAmazonS3>(MinioFileStorage.PresigningClientKey,
+    (_, _) => CreateMinioClient(string.IsNullOrWhiteSpace(minioOptions.PublicEndpoint)
+        ? minioOptions.Endpoint
+        : minioOptions.PublicEndpoint));
 builder.Services.AddScoped<IFileStorageService, MinioFileStorage>();
 // Services
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IGroupService, GroupService>();
 
 // Validation
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
