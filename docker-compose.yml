@@ -69,7 +69,7 @@ services:
       Minio__SecretKey: ${MINIO_ROOT_PASSWORD}
       Minio__BucketName: ${MINIO_BUCKET_NAME}
     ports:
-      - "8080:8080"
+      - "8088:8080" # host 8088: 8080 is taken by the PEMHTTPD-x64 Windows service
 
 volumes:
   postgres-data:
